@@ -199,7 +199,7 @@ let current=0,personName='',wishText='',selectedEmoji=null,treePlaced=false;
 const already=localStorage.getItem('collegeTreeParticipated')==='1';
 
 // Адрес Worker будет выдан после публикации. Секрет JSONBin хранится ТОЛЬКО на сервере.
-const SHARED_API_URL='ВСТАВЬТЕ_URL_CLOUDFLARE_WORKER';
+const SHARED_API_URL='https://soviet-polytech-tree-api.artem-ue-h-global2000.workers.dev/';
 const USE_SHARED_API=SHARED_API_URL.startsWith('https://');
 let sharedData={
   decorations:JSON.parse(localStorage.getItem('collegeTreeDecorations')||'[]'),
