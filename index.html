@@ -10,10 +10,8 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;color:#f4f7ed;background:radial-gradient(ellipse at 50% 0,#194a35 0,#0b261d 42%,#061510 100%);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow-x:hidden}
-#snow,#bgPops,#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#bgPops{z-index:1}
-#snow{z-index:5}
-#fxCanvas{z-index:9}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#bgPops{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 header{text-align:center;padding:30px 16px 10px;position:relative;z-index:2}
 h1{margin:0;color:var(--gold);font-size:clamp(1.7rem,5vw,3.25rem);text-shadow:0 3px 22px #e6b84a55;letter-spacing:.01em}
 .subtitle{color:#c8dfce;margin:10px auto 0;max-width:650px}
@@ -34,7 +32,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 #treePanel{max-width:100%;padding:20px 16px 16px}
 .tree-head{text-align:center}
 .tree-head h2{margin-bottom:5px}
-#treeWrap{height:min(74vh,720px);min-height:420px;width:100%;position:relative;touch-action:none;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#1e5038aa,#071a14 68%)}
+#treeWrap{height:min(74vh,720px);min-height:460px;width:100%;position:relative;touch-action:none;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#1e5038aa,#071a14 68%)}
 #treeCanvas{display:block;width:100%;height:100%;cursor:grab}
 #treeCanvas:active{cursor:grabbing}
 .ornament-info{position:absolute;z-index:4;display:none;max-width:min(280px,85%);padding:10px 13px;border:1px solid #e5c66c88;border-radius:12px;background:#071b16f2;color:#f5f1dc;box-shadow:0 8px 25px #0008;pointer-events:none;font-size:.9rem;line-height:1.4}
@@ -50,10 +48,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .ticker{position:fixed;z-index:8;bottom:0;left:0;right:0;background:#07120eef;border-top:1px solid #e4c36a66;display:flex;align-items:center;min-height:48px;overflow:hidden}
 .ticker strong{background:#d8ad4d;color:#1b281b;padding:14px 13px;white-space:nowrap;font-size:.78rem;letter-spacing:.04em}
 .ticker-window{overflow:hidden;white-space:nowrap;flex:1}
-.ticker-track{display:inline-flex;width:max-content;animation:marquee var(--ticker-dur,32s) linear infinite;color:#f4e9c9}
-.ticker-group{display:inline-flex;align-items:center}
-.ticker-group span{padding-right:42px}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-track{display:inline-block;padding-left:100%;animation:marquee 32s linear infinite;color:#f4e9c9}
+.ticker-track span{padding-right:42px}
+@keyframes marquee{to{transform:translateX(-100%)}}
 .toast{position:fixed;z-index:10;left:50%;top:18px;transform:translateX(-50%);background:#f6df9e;color:#20301e;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 8px 30px #0006;max-width:90vw;text-align:center}
 .music-btn{position:fixed;left:16px;bottom:62px;z-index:9;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:999px;background:#0c241be6;border:1px solid #e5c66c88;color:#f6d98b;box-shadow:0 8px 24px #0007;backdrop-filter:blur(6px);transition:transform .15s,box-shadow .2s,border-color .2s,background .2s}
 .music-btn:hover{transform:translateY(-2px);filter:none;background:#153a2bf2;border-color:#f6d98b}
@@ -62,13 +59,12 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .footer{text-align:center;color:#86a590;font-size:.8rem;margin:20px auto 65px}
 #donePanel h2,#donePanel p{text-align:center}
 @media(max-width:560px){header{padding-top:22px}.panel{border-radius:17px}#treeWrap{height:58vh;min-height:360px}.row button{width:100%}.ticker strong{padding:13px 8px;font-size:.68rem}}
-@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}*{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;padding-left:10px}*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="bgPops" aria-hidden="true"></canvas>
 <canvas id="snow" aria-hidden="true"></canvas>
-<canvas id="fxCanvas" aria-hidden="true"></canvas>
 
 <header>
   <h1>🎄Наряди цифровую ёлку Советского политеха🎄</h1>
@@ -76,6 +72,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 </header>
 
 <main>
+  <!-- Панель загадки -->
   <section class="panel" id="riddlePanel">
     <h2>❄️ Сначала — загадка</h2>
     <div class="muted" id="riddleCount">Загадка</div>
@@ -87,6 +84,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     <p class="error" id="answerMsg" aria-live="polite"></p>
   </section>
 
+  <!-- Панель ввода имени и пожелания -->
   <section class="panel hidden" id="formPanel">
     <h2>✨ Оставь пожелание</h2>
     <p class="muted">Напиши, как тебя подписать, и поделись коротким пожеланием.</p>
@@ -104,6 +102,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     <p class="error" id="formMsg" aria-live="polite"></p>
   </section>
 
+  <!-- Панель 3D-ёлки -->
   <section class="panel hidden" id="treePanel">
     <div class="tree-head">
       <h2>🌟 Укрась ёлку колледжа!</h2>
@@ -128,15 +127,17 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     <p class="note" id="treeNote">Украшение можно разместить только один раз.</p>
   </section>
 
+  <!-- Панель успешного завершения -->
   <section class="panel hidden" id="donePanel">
     <h2>🎆 Ура, получилось!</h2>
     <p class="success">Твоё украшение уже на ёлке. Спасибо за вклад в общее дело и с наступающим Новым Годом!🎉</p>
   </section>
 
-  <p class="footer">Сделано с новогодним настроением ✨ • v2.7.0</p>
+  <p class="footer">Сделано с новогодним настроением ✨ • v2.6.0</p>
 </main>
 
-<audio id="bgMusic" src="danny-evo-a-night-of-snow.mp3" loop preload="none"></audio>
+<!-- Фоновая новогодняя музыка (зацикленная) -->
+<audio id="bgMusic" src="danny-evo-a-night-of-snow.mp3" loop preload="auto"></audio>
 <button id="musicBtn" class="music-btn" type="button" aria-pressed="false" aria-label="Включить новогоднюю музыку" title="Включить музыку">
   <svg id="musicIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M11 5 6 9H2v6h4l5 4V5z"/>
@@ -150,84 +151,66 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   </svg>
 </button>
 
+<!-- Бегущая строка пожеланий -->
 <div class="ticker">
   <strong>ПОЖЕЛАНИЯ</strong>
   <div class="ticker-window">
-    <div class="ticker-track" id="tickerTrack">
-      <div class="ticker-group"><span>Пока пожеланий нет — стань первым! 🎄</span></div>
-    </div>
+    <div class="ticker-track" id="tickerTrack"><span>Пока пожеланий нет — стань первым! 🎄</span></div>
   </div>
 </div>
 
+<!-- Всплывающее уведомление -->
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+// Обновление v1.8: 25 новогодних загадок (19 базовых + 6 новых)
 const riddles=[
-  ["Красный нос и борода,\nХодит он туда-сюда,\nВсем подарки он принес,\nКто же это?",["дед мороз"]],
-  ["И шумная, и яркая,\nОсыплет всех подарками,\nКак маленькая пушка,\nВеселая",["хлопушка"]],
-  ["Сияет яркими огнями\nНа стенах, окнах, за окном.\nЕй елку щедро украшают.\nСнаружи наряжают дом.",["гирлянда"]],
-  ["Вид у неё всегда блестящий,\nОна как дождь из серебра.\nПрекрасно украшает елку\nЗимой цветная",["мишура"]],
-  ["Под окошком он лежит\nИ прохожих не пугает.\nНо весною убежит,\nПод весёлым солнцем тая",["сугроб"]],
-  ["С неба дарит нам снежинки,\nНежно-белые пушинки.\nСтелет покрывало,\nЧтоб земле теплее стало.\nЗаметает все дома,\nРаскрасавица",["зима"]],
-  ["От него замерзнут руки,\nИ краснеет быстро нос.\nНа окне теперь рисунки.\nА зовут его",["мороз"]],
-  ["Счастья, радости желая,\nОн приходит каждый год.\nПусть удачу всем подарит\nЭтот праздник",["новый год"]],
-  ["Хотим веселья в Новый год,\nЧтоб улыбаться во весь рот.\nИ забавлять мы будем всех,\nЧтобы услышать громкий",["смех"]],
-  ["Они листья заменяют,\nХвоей пахнут, привлекают,\nИми все покрыты елки,\nСоздают уют",["иголки","хвоя"]],
-  ["Ароматный, яркий друг,\nПодскажу — он зимний фрукт.\nНа столе под Новый год\nТак и просится он в рот",["мандарин"]],
-  ["В нём игрушки и конфеты,\nИ подъёмный кран большой.\nДед Мороз его при этом\nВсегда носит за спиной",["мешок"]],
-  ["Рядом с Дедушкой Морозом\nМилая фигурочка,\nВ теплой шубке, сапогах, —\nЭто же",["снегурочка"]],
-  ["Стало холодно зимой.\nМы, когда пришли домой,\nПросим воду закипай,\nВремя пить горячий",["чай"]],
-  ["Висят они на елке,\nНо это не иголки.\nОрешки в них бывают,\nИх белочки срывают",["шишки","шишка"]],
-  ["На каток идем большой,\nНовый год встречать толпой.\nСверкают ярко огоньки,\nШнурую я свои",["коньки"]],
-  ["На елку это украшенье,\nКак торт на каждый день рожденья,\nБез этого никак нельзя\nНа елке — красная",["звезда"]],
-  ["В Новый год всегда накрыт,\nБлюдами, напитками забит,\nДержит крепкий его пол,\nА зовется это",["стол"]],
-  ["Когда приходит новый год,\nЕго приходится менять,\nВедь он уже не подойдет,\nЧтоб даты нужные искать",["календарь"]],
-  ["С неба падает зимой,\nС небес спускается легко,\nЛетит над крышами высоко,\nНа тёплой варежке растает —\nУзор её никто не знает.",["снежинка"]],
-  ["В ночное небо он взлетит,\nОгнём цветным вмиг озарит,\nРассыплет искры над страной —\nВесёлый праздник за спиной.",["салют"]],
-  ["Красный, круглый, яркий бок,\nВ Новый год он самый главный.\nДед Мороз его принёс,\nПоложил под ёлку.",["подарок","яблоко"]],
-  ["В полночь бьют они двенадцать,\nПровожают старый год.\nСлышен звон по всей округе —\nЧто же это?",["куранты"]],
-  ["В упряжке скачет по снегам,\nВетвисты рога по бокам,\nСветящимся носом ведёт —\nС ним сказка в гости к нам придёт.",["олень"]],
-  ["Из трёх шаров слепили двор,\nВместо носа — овощ спор,\nВ ведёрке старом на макушке\nСтоит и смотрит на опушку.",["снеговик"]]
+  ["Красный нос и борода,\nХодит он туда-сюда,\nВсем подарки он принес,\nКто же это?","дед мороз"],
+  ["И шумная, и яркая,\nОсыплет всех подарками,\nКак маленькая пушка,\nВеселая","хлопушка"],
+  ["Сияет яркими огнями\nНа стенах, окнах, за окном.\nЕй елку щедро украшают.\nСнаружи наряжают дом.","гирлянда"],
+  ["Вид у неё всегда блестящий,\nОна как дождь из серебра.\nПрекрасно украшает елку\nЗимой цветная","мишура"],
+  ["Под окошком он лежит\nИ прохожих не пугает.\nНо весною убежит,\nПод весёлым солнцем тая","сугроб"],
+  ["С неба дарит нам снежинки,\nНежно-белые пушинки.\nСтелет покрывало,\nЧтоб земле теплее стало.\nЗаметает все дома,\nРаскрасавица","зима"],
+  ["От него замерзнут руки,\nИ краснеет быстро нос.\nНа окне теперь рисунки.\nА зовут его","мороз"],
+  ["Счастья, радости желая,\nОн приходит каждый год.\nПусть удачу всем подарит\nЭтот праздник","новый год"],
+  ["Хотим веселья в Новый год,\nЧтоб улыбаться во весь рот.\nИ забавлять мы будем всех,\nЧтобы услышать громкий","смех"],
+  ["Они листья заменяют,\nХвоей пахнут, привлекают,\nИми все покрыты елки,\nСоздают уют","иголки"],
+  ["Ароматный, яркий друг,\nПодскажу — он зимний фрукт.\nНа столе под Новый год\nТак и просится он в рот","мандарин"],
+  ["В нём игрушки и конфеты,\nИ подъёмный кран большой.\nДед Мороз его при этом\nВсегда носит за спиной","мешок"],
+  ["Рядом с Дедушкой Морозом\nМилая фигурочка,\nВ теплой шубке, сапогах, —\nЭто же","снегурочка"],
+  ["Стало холодно зимой.\nМы, когда пришли домой,\nПросим воду закипай,\nВремя пить горячий","чай"],
+  ["Висят они на елке,\nНо это не иголки.\nОрешки в них бывают,\nИх белочки срывают","шишки"],
+  ["На каток идем большой,\nНовый год встречать толпой.\nСверкают ярко огоньки,\nШнурую я свои","коньки"],
+  ["На елку это украшенье,\nКак торт на каждый день рожденья,\nБез этого никак нельзя\nНа елке — красная","звезда"],
+  ["В Новый год всегда накрыт,\nБлюдами, напитками забит,\nДержит крепкий его пол,\nА зовется это","стол"],
+  ["Когда приходит новый год,\nЕго приходится менять,\nВедь он уже не подойдет,\nЧтоб даты нужные искать","календарь"],
+  ["С неба падает зимой,\nС небес спускается легко,\nЛетит над крышами высоко,\nНа тёплой варежке растает —\nУзор её никто не знает.","снежинка"],
+  ["В ночное небо он взлетит,\nОгнём цветным вмиг озарит,\nРассыплет искры над страной —\nВесёлый праздник за спиной.","салют"],
+  ["Красный, круглый, яркий бок,\nВ Новый год он самый главный.\nДед Мороз его принёс,\nПоложил под ёлку.","подарок"],
+  ["В полночь бьют они двенадцать,\nПровожают старый год.\nСлышен звон по всей округе —\nЧто же это?","куранты"],
+  ["В упряжке скачет по снегам,\nВетвисты рога по бокам,\nСветящимся носом ведёт —\nС ним сказка в гости к нам придёт.","олень"],
+  ["Из трёх шаров слепили двор,\nВместо носа — овощ спор,\nВ ведёрке старом на макушке\nСтоит и смотрит на опушку.","снеговик"]
 ];
 
 const $=id=>document.getElementById(id);
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let personName='',wishText='',selectedEmoji=null,treePlaced=false;
+let current=0,personName='',wishText='',selectedEmoji=null,treePlaced=false;
 const already=localStorage.getItem('collegeTreeParticipated')==='1';
 
-const SHARED_API_URL='ВСТАВЬТЕ_URL_CLOUDFLARE_WORKER';
+// Адрес Worker будет выдан после публикации. Секрет JSONBin хранится ТОЛЬКО на сервере.
+const SHARED_API_URL='https://soviet-polytech-tree-api.artem-ue-h-global2000.workers.dev/';
 const USE_SHARED_API=SHARED_API_URL.startsWith('https://');
-
-function readLocalArray(key){
-  try{
-    const parsed=JSON.parse(localStorage.getItem(key)||'[]');
-    return Array.isArray(parsed)?parsed:[];
-  }catch(_){
-    return [];
-  }
-}
-
 let sharedData={
-  decorations:readLocalArray('collegeTreeDecorations'),
-  wishes:readLocalArray('collegeTreeWishes')
+  decorations:JSON.parse(localStorage.getItem('collegeTreeDecorations')||'[]'),
+  wishes:JSON.parse(localStorage.getItem('collegeTreeWishes')||'[]')
 };
 
-let toastTimer=null;
-function showToast(msg,ms=2600){
-  const t=$('toast');
-  t.textContent=msg;
-  t.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.add('hidden'),ms);
-}
-
 async function loadSharedData(){
-  if(!USE_SHARED_API)return;
+  if(!USE_SHARED_API) return;
   try{
     const response=await fetch(SHARED_API_URL,{method:'GET',cache:'no-store'});
-    if(!response.ok)throw new Error('HTTP '+response.status);
+    if(!response.ok) throw new Error('HTTP '+response.status);
     const data=await response.json();
     sharedData={
       decorations:Array.isArray(data.decorations)?data.decorations:[],
@@ -241,22 +224,26 @@ async function loadSharedData(){
 }
 const sharedReady=loadSharedData();
 
-const normalizeAnswer=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[^а-я]/g,'');
+const normalize=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[^а-я]/g,'');
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const order=shuffle([...Array(riddles.length).keys()]);
-let orderIdx=0;
-let current=order[orderIdx];
+const savedRiddle=localStorage.getItem('collegeTreeRiddleIndex');
+if(savedRiddle!==null && riddles[Number(savedRiddle)]){
+  current=Number(savedRiddle);
+}else{
+  current=order[0];
+  localStorage.setItem('collegeTreeRiddleIndex',String(current));
+}
 
 function showRiddle(){
-  $('riddleCount').textContent=`Новогодняя загадка • ${orderIdx+1} из ${riddles.length}`;
+  $('riddleCount').textContent=`Новогодняя загадка • ${order.indexOf(current)+1} из ${riddles.length}`;
   $('riddleText').textContent=riddles[current][0];
 }
 showRiddle();
 
 $('checkBtn').onclick=async()=>{
-  const v=normalizeAnswer($('answer').value);
-  const expected=riddles[current][1].map(normalizeAnswer);
-  if(v && expected.includes(v)){
+  const v=normalize($('answer').value);
+  if(v && v===normalize(riddles[current][1])){
     $('answerMsg').textContent='Верно! 🎉';
     $('answerMsg').className='success';
     $('riddlePanel').classList.add('hidden');
@@ -272,68 +259,79 @@ $('checkBtn').onclick=async()=>{
     }
   }else{
     $('answerMsg').textContent='Пока не угадано. Попробуй ещё раз!';
-    $('answerMsg').className='error';
     $('answer').select();
   }
 };
 $('answer').addEventListener('keydown',e=>{if(e.key==='Enter')$('checkBtn').click()});
 
-const cleanInput=value=>value.replace(/[^А-Яа-яЁё0-9\s\-.,!?:;()/|]/g,'').slice(0,50);
+// Разрешаем русские буквы, цифры, пробелы и базовые знаки препинания
+const cleanInput=value=>value.replace(/[^А-Яа-яЁё0-9\s\\\/|;:,.]/g,'').slice(0,50);
 ['answer','person','wish'].forEach(id=>$(id).addEventListener('input',()=>{
-  const el=$(id);
-  const prevLen=el.value.length;
-  const clean=cleanInput(el.value);
+  const el=$(id),clean=cleanInput(el.value);
   if(el.value!==clean){
-    const pos=el.selectionStart ?? clean.length;
-    const removed=Math.max(0,prevLen-clean.length);
+    const pos=el.selectionStart;
     el.value=clean;
-    const nextPos=Math.max(0,Math.min(clean.length,pos-removed));
-    try{el.setSelectionRange(nextPos,nextPos);}catch(_){}
+    try{
+      const nextPos=Math.max(0,pos-(el.value.length-clean.length));
+      el.setSelectionRange(nextPos,nextPos);
+    }catch(_){}
   }
   if(id!=='answer')$(id+'Count').textContent=el.value.length;
 }));
 
+// Обновление v2.0: усиленный фильтр нецензурной, грубой и слабой брани
 const leetMap={
   '0':'о','1':'и','3':'з','4':'ч','6':'б',
   'a':'а','b':'в','c':'с','e':'е','h':'н','k':'к','m':'м','o':'о','p':'р','t':'т','x':'х','y':'у',
   '@':'а','$':'с'
 };
-const safeWords=['учеба','учеб','ребен','хлеб','потребл','употребл','колебл','стебл','корабл','сабл','оскорбл','страх','сукн','сукон','скипидар','херсон','херсонес'];
-const badRoots=[
+const safeWords=[
+  'учеба','учеб','ребен','хлеб','потребл','употребл','колебл','стебл','корабл','сабл',
+  'оскорбл','страх','сукн','сукон','скипидар','херсон','херсонес','дискретин'
+];
+const badWords=[
   'хуй','хуе','хуя','хуи','хуйня','хуита','заху','поху','нахуй','оху','аху',
   'пизд','пздц','пезд','пизж','еба','ебу','ебл','ебн','ебат','уеб','въеб','выеб','проеб','заеб','съеб','отъеб','объеб','наеб','разеб',
-  'бля','бляд','блят','мудак','мудил','сука','сучк','сучар',
-  'гандон','гондон','залуп','шлюх','шлюш','пидор','пидар','педик',
+  'бля','бляд','блят','мудак','мудил','мудо','сука','сучк','сучар',
+  'гандон','гондон','залуп','шлюх','шлюш','пидор','пидар','педик','пдр',
   'жоп','жопо','нахер','похер','долбо','далбо','трах','дроч','сперм','минет','аналь','влагал','член',
   'дурак','дура','идиот','дебил','кретин','тупой','тупица','тупая','даун','аутист',
   'урод','тварь','скотин','сволоч','падаль','гнида','мразь','ублюд','вырод',
-  'обоср','обосс','срать','сран','ссать','ссан','говн','дерьм','перд','бзд','блевот','хрен',
-  'пипец','ппц','капец','звездец','задниц','очко','сиськ','титьк',
-  'придурок','отмороз','балбес','олух','оболтус','болван','кончен','мерзав','подлец','гадин','жлоб','хамло','быдло'
+  'обоср','обосс','срать','сран','сру','срал','ссать','ссан',
+  'говн','дерьм','перд','бзд','блевот','блев','хрен',
+  'пипец','ппц','капец','звездец','задниц','очко','сиськ','титьк','сосок',
+  'придурок','отмороз','балбес','олух','оболтус','болван','кончен','отстой',
+  'мерзав','подлец','гадин','супостат','жлоб','хамло','быдло'
 ];
-const exactBadTokens=['чмо','лох','лош','пох','кал','моч','хер','шиз','псих','пдр'];
+const shortBadWords=['чмо','лох','лош','пох','кал','моч','хер','шиз','псих','сук'];
 
 function applyHomoglyphs(s){
   return s.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[01346abcehkmoptxy@$]/g,ch=>leetMap[ch]||ch);
 }
+function normalizeForProfanity(s){
+  const mapped=applyHomoglyphs(s);
+  const stripped=mapped.replace(/[^а-я]/g,'');
+  return stripped.replace(/(.)\1+/g,'$1');
+}
 function hasBadWord(s){
   if(!s)return false;
   const mapped=applyHomoglyphs(s);
-  const tokens=mapped.split(/[^а-я]+/).filter(Boolean);
-  if(tokens.some(t=>exactBadTokens.includes(t)||exactBadTokens.includes(t.replace(/(.)\1+/g,'$1'))))return true;
+  const wordTokens=mapped.split(/[^а-я]+/).filter(Boolean);
+  if(wordTokens.some(w=>shortBadWords.includes(w)||shortBadWords.includes(w.replace(/(.)\1+/g,'$1'))))return true;
 
-  let raw=mapped.replace(/[^а-я]/g,'');
-  let collapsed=raw.replace(/(.)\1+/g,'$1');
+  let cleanedRaw=mapped.replace(/[^а-я]/g,'');
+  let cleanedCollapsed=normalizeForProfanity(s);
   for(const safe of safeWords){
-    const safeCol=safe.replace(/(.)\1+/g,'$1');
-    raw=raw.split(safe).join(' ');
-    collapsed=collapsed.split(safeCol).join(' ');
+    const safeCollapsed=safe.replace(/(.)\1+/g,'$1');
+    cleanedRaw=cleanedRaw.split(safe).join(' ');
+    cleanedCollapsed=cleanedCollapsed.split(safeCollapsed).join(' ');
   }
-  const rawParts=raw.split(/\s+/).filter(Boolean);
-  const colParts=collapsed.split(/\s+/).filter(Boolean);
-  return badRoots.some(w=>{
-    const wCol=w.replace(/(.)\1+/g,'$1');
-    return rawParts.some(p=>p.includes(w))||colParts.some(p=>p.includes(wCol));
+  const rawParts=cleanedRaw.split(/\s+/).filter(Boolean);
+  const colParts=cleanedCollapsed.split(/\s+/).filter(Boolean);
+
+  return badWords.some(w=>{
+    const wCollapsed=w.replace(/(.)\1+/g,'$1');
+    return rawParts.some(p=>p.includes(w))||colParts.some(p=>p.includes(wCollapsed));
   });
 }
 
@@ -348,7 +346,6 @@ $('readyBtn').onclick=async()=>{
     $('formMsg').textContent='Обнаружена недопустимая лексика. Пожалуйста, используй добрые и уважительные слова! 🎄';
     return;
   }
-  $('formMsg').textContent='';
   $('formPanel').classList.add('hidden');
   $('treePanel').classList.remove('hidden');
   await initTree();
@@ -356,36 +353,18 @@ $('readyBtn').onclick=async()=>{
 
 let scene,camera,renderer,treeGroup,raycaster,mouse,dragging=false,activePointerId=null,down={x:0,y:0},moved=false;
 let liveOrnaments=[];
-const emojiTextureCache=new Map();
-const ornamentGeometry=new THREE.PlaneGeometry(0.68,0.68);
+let cameraY=5.65;
 let treeInitialized=false;
-let rafTreeId=0;
-let foliageMeshes=[];
-
-function getEmojiTexture(emoji){
-  if(emojiTextureCache.has(emoji))return emojiTextureCache.get(emoji);
-  const c=document.createElement('canvas');
-  c.width=c.height=128;
-  const x=c.getContext('2d');
-  x.font='94px system-ui';
-  x.textAlign='center';
-  x.textBaseline='middle';
-  x.fillText(emoji,64,68);
-  const t=new THREE.CanvasTexture(c);
-  t.colorSpace=THREE.SRGBColorSpace;
-  emojiTextureCache.set(emoji,t);
-  return t;
-}
 
 function createOrnament(data,animate=false){
-  const emoji=String(data.emoji||'🎄');
+  const geometry=new THREE.PlaneGeometry(0.68,0.68);
   const material=new THREE.MeshBasicMaterial({
-    map:getEmojiTexture(emoji),
+    map:makeEmojiTexture(data.emoji),
     transparent:true,
     side:THREE.DoubleSide,
     depthWrite:false
   });
-  const object=new THREE.Mesh(ornamentGeometry,material);
+  const object=new THREE.Mesh(geometry,material);
   const px=Number(data.x)||0, py=Number(data.y)||0, pz=Number(data.z)||0;
   object.position.set(px,py,pz);
 
@@ -401,35 +380,22 @@ function createOrnament(data,animate=false){
   object.userData={
     name:String(data.name||'Участник').slice(0,50),
     wish:String(data.wish||'').slice(0,50),
-    emoji
+    emoji:String(data.emoji||'🎄')
   };
   treeGroup.add(object);
   liveOrnaments.push(object);
 
-  if(animate && !reducedMotion){
+  if(animate){
     const started=performance.now();
     function pop(now){
       const t=Math.min(1,(now-started)/420);
       const eased=1-Math.pow(1-t,3);
-      object.scale.setScalar(Math.max(0.01,eased));
+      object.scale.setScalar(eased);
       if(t<1)requestAnimationFrame(pop);
     }
     requestAnimationFrame(pop);
-  }else{
-    object.scale.setScalar(1);
   }
   return object;
-}
-
-function fitCameraToWrap(w,h){
-  if(!camera||!w||!h)return;
-  const aspect=w/h;
-  const cameraY=5.75;
-  const zDist=aspect<0.85?24.5:aspect<1.2?21.5:19.5;
-  camera.aspect=aspect;
-  camera.position.set(0,cameraY,zDist);
-  camera.lookAt(0,cameraY,0);
-  camera.updateProjectionMatrix();
 }
 
 async function initTree(){
@@ -439,19 +405,14 @@ async function initTree(){
   const canvas=$('treeCanvas'),wrap=$('treeWrap');
   scene=new THREE.Scene();
   scene.background=null;
-  camera=new THREE.PerspectiveCamera(42,1,.1,120);
-  fitCameraToWrap(wrap.clientWidth,wrap.clientHeight);
-
-  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'default'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+  camera=new THREE.PerspectiveCamera(42,wrap.clientWidth/wrap.clientHeight,.1,120);
+  cameraY=5.65;
+  camera.position.set(0,cameraY,19.5);
+  camera.lookAt(0,cameraY,0);
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
   renderer.setSize(wrap.clientWidth,wrap.clientHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-
-  canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();
-    cancelAnimationFrame(rafTreeId);
-    showToast('3D-контекст сброшен. Обнови страницу, если ёлка не вернулась.',4000);
-  });
 
   scene.add(new THREE.AmbientLight(0xffffff,1.55));
   const light=new THREE.DirectionalLight(0xffe8b5,2.3);
@@ -464,9 +425,10 @@ async function initTree(){
   treeGroup=new THREE.Group();
   scene.add(treeGroup);
   liveOrnaments=[];
-  foliageMeshes=[];
   await sharedReady;
+  const savedDecorations=sharedData.decorations;
 
+  // Пропорциональный ствол для большой 11-ярусной ёлки
   const trunk=new THREE.Mesh(
     new THREE.CylinderGeometry(.35,.52,2.2,12),
     new THREE.MeshStandardMaterial({color:0x704326,roughness:1})
@@ -497,7 +459,6 @@ async function initTree(){
     const mesh=new THREE.Mesh(g,material);
     mesh.userData.isFoliage=true;
     treeGroup.add(mesh);
-    foliageMeshes.push(mesh);
   }
 
   const firMats=[
@@ -506,15 +467,24 @@ async function initTree(){
     new THREE.MeshStandardMaterial({color:0x12853e,roughness:.8,metalness:.02})
   ];
   const tiers=[
-    [3.80,1.65,1.20],[3.48,1.58,2.10],[3.15,1.52,2.98],[2.82,1.46,3.84],
-    [2.50,1.40,4.68],[2.18,1.34,5.50],[1.86,1.28,6.30],[1.54,1.22,7.08],
-    [1.24,1.16,7.84],[0.94,1.10,8.58],[0.65,1.08,9.30]
+    [3.80,1.65,1.20],
+    [3.48,1.58,2.10],
+    [3.15,1.52,2.98],
+    [2.82,1.46,3.84],
+    [2.50,1.40,4.68],
+    [2.18,1.34,5.50],
+    [1.86,1.28,6.30],
+    [1.54,1.22,7.08],
+    [1.24,1.16,7.84],
+    [0.94,1.10,8.58],
+    [0.65,1.08,9.30]
   ];
   tiers.forEach((v,i)=>makeFirTier(v[0],v[1],v[2],i*.37,firMats[i%3]));
 
   const pts=[];
-  for(let i=0;i<320;i++){
-    const t=i/319;
+  const garlandCount=320;
+  for(let i=0;i<garlandCount;i++){
+    const t=i/(garlandCount-1);
     const y=1.35+t*8.85;
     const radius=3.55*(1-t*0.86)+0.12;
     const a=i*.22;
@@ -527,23 +497,23 @@ async function initTree(){
   );
   treeGroup.add(wire);
 
-  const bulbGeo=new THREE.SphereGeometry(.065,8,8);
-  const bulbMatA=new THREE.MeshStandardMaterial({color:0xffd77a,emissive:0xffb82e,emissiveIntensity:1.15});
-  const bulbMatB=new THREE.MeshStandardMaterial({color:0xfff0c4,emissive:0xffb82e,emissiveIntensity:1.15});
-  for(let i=0;i<130;i++){
-    const t=i/129;
+  const bulbCount=130;
+  for(let i=0;i<bulbCount;i++){
+    const t=i/(bulbCount-1);
     const y=1.40+t*8.75;
     const radius=3.52*(1-t*0.86)+0.16;
     const a=i*.54;
-    const b=new THREE.Mesh(bulbGeo,i%3?bulbMatA:bulbMatB);
+    const b=new THREE.Mesh(
+      new THREE.SphereGeometry(.065,8,8),
+      new THREE.MeshStandardMaterial({color:i%3?0xffd77a:0xfff0c4,emissive:0xffb82e,emissiveIntensity:1.15})
+    );
     b.position.set(Math.cos(a)*radius,y,Math.sin(a)*radius);
     treeGroup.add(b);
   }
 
   const starShape=new THREE.Shape();
   for(let i=0;i<10;i++){
-    const a=Math.PI/2+i*Math.PI/5,r=i%2===0?.78:.35;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const a=Math.PI/2+i*Math.PI/5,r=i%2===0?.78:.35,x=Math.cos(a)*r,z=Math.sin(a)*r;
     if(i===0)starShape.moveTo(x,z);else starShape.lineTo(x,z);
   }
   starShape.closePath();
@@ -555,32 +525,34 @@ async function initTree(){
   star.position.set(0,10.65,-.1);
   treeGroup.add(star);
 
-  sharedData.decorations.forEach(d=>createOrnament(d,false));
+  savedDecorations.forEach(d=>createOrnament(d,false));
 
   raycaster=new THREE.Raycaster();
   mouse=new THREE.Vector2();
 
-  new ResizeObserver(()=>{
+  function resize(){
     const w=wrap.clientWidth,h=wrap.clientHeight;
     if(!w||!h)return;
-    fitCameraToWrap(w,h);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
     renderer.setSize(w,h,false);
-  }).observe(wrap);
+  }
+  new ResizeObserver(resize).observe(wrap);
 
   function animate(){
-    rafTreeId=requestAnimationFrame(animate);
-    if(!document.hidden)renderer.render(scene,camera);
+    requestAnimationFrame(animate);
+    renderer.render(scene,camera);
   }
   animate();
 
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
   canvas.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
     dragging=true;
     activePointerId=e.pointerId;
     moved=false;
     down={x:e.clientX,y:e.clientY};
-    $('ornamentInfo').style.display='none';
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
@@ -611,19 +583,30 @@ function setRayFromPointer(e){
   return rect;
 }
 
+let toastTimer=null;
+function showToast(msg,ms=2600){
+  const t=$('toast');
+  t.textContent=msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.add('hidden'),ms);
+}
+
 async function placeOrnament(e){
   treeGroup.updateMatrixWorld(true);
   setRayFromPointer(e);
-  const hits=raycaster.intersectObjects(foliageMeshes,false);
+  const foliage=treeGroup.children.filter(o=>o.userData.isFoliage);
+  const hits=raycaster.intersectObjects(foliage,false);
   if(!hits.length){
     $('treeStatus').textContent='Нажми прямо на зелёную ветвь ёлки, чтобы повесить игрушку.';
     return;
   }
   const hit=hits[0];
   const local=treeGroup.worldToLocal(hit.point.clone());
-  const localNormal=hit.face
-    ? hit.face.normal.clone().normalize()
+  const normal=hit.face
+    ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld)
     : new THREE.Vector3(local.x,0,local.z).normalize();
+  const localNormal=normal.clone().transformDirection(new THREE.Matrix4().copy(treeGroup.matrixWorld).invert()).normalize();
   local.add(localNormal.clone().multiplyScalar(.16));
 
   const data={
@@ -642,7 +625,7 @@ async function placeOrnament(e){
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({decoration:data,wish:wishEntry})
       });
-      if(!response.ok)throw new Error('HTTP '+response.status);
+      if(!response.ok) throw new Error('HTTP '+response.status);
       const result=await response.json();
       sharedData={
         decorations:Array.isArray(result.decorations)?result.decorations:sharedData.decorations.concat(data),
@@ -694,6 +677,19 @@ function showOrnamentInfo(e){
   box.style.top=Math.max(8,Math.min(wrap.height-box.offsetHeight-8,e.clientY-wrap.top-12))+'px';
 }
 
+function makeEmojiTexture(emoji){
+  const c=document.createElement('canvas');
+  c.width=c.height=128;
+  const x=c.getContext('2d');
+  x.font='94px system-ui';
+  x.textAlign='center';
+  x.textBaseline='middle';
+  x.fillText(emoji,64,68);
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
 $('emojiPicker').addEventListener('click',e=>{
   const b=e.target.closest('[data-emoji]');
   if(!b)return;
@@ -704,148 +700,175 @@ $('emojiPicker').addEventListener('click',e=>{
 
 function showTicker(){
   const entries=sharedData.wishes;
-  const track=$('tickerTrack');
-  track.innerHTML='';
-  const buildGroup=()=>{
-    const group=document.createElement('div');
-    group.className='ticker-group';
-    if(!entries.length){
-      const s=document.createElement('span');
-      s.textContent='Пока пожеланий нет — стань первым! 🎄';
-      group.appendChild(s);
-      return group;
-    }
-    for(const p of entries){
-      const s=document.createElement('span');
-      s.textContent=`${p.name}: «${p.wish}» ${p.emoji}  •  `;
-      group.appendChild(s);
-    }
-    return group;
-  };
-  track.append(buildGroup(),buildGroup());
-  const dur=Math.max(24,Math.min(140,entries.length*4.5));
-  track.style.setProperty('--ticker-dur',dur+'s');
+  $('tickerTrack').innerHTML='';
+  if(!entries.length){
+    $('tickerTrack').textContent='Пока пожеланий нет — стань первым! 🎄';
+    return;
+  }
+  for(const p of entries){
+    const s=document.createElement('span');
+    s.textContent=`${p.name}: «${p.wish}» ${p.emoji}  •  `;
+    $('tickerTrack').appendChild(s);
+  }
 }
 showTicker();
 
-// Общий холст фейерверка
-const fxCanvas=$('fxCanvas'),fxCtx=fxCanvas.getContext('2d');
-let fxParticles=[],fxActive=false;
-function resizeFx(){
-  const dpr=Math.min(devicePixelRatio||1,1.5);
-  fxCanvas.width=innerWidth*dpr;
-  fxCanvas.height=innerHeight*dpr;
-  fxCtx.setTransform(dpr,0,0,dpr,0,0);
-}
-resizeFx();
-addEventListener('resize',resizeFx);
-
 function fireworks(){
-  if(reducedMotion)return;
+  const c=document.createElement('canvas');
+  c.style='position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none';
+  document.body.appendChild(c);
+  const x=c.getContext('2d');
+  c.width=innerWidth*devicePixelRatio;
+  c.height=innerHeight*devicePixelRatio;
+  x.scale(devicePixelRatio,devicePixelRatio);
+  const ps=[];
   for(let k=0;k<5;k++){
     const ox=Math.random()*innerWidth,oy=innerHeight*.35+Math.random()*innerHeight*.3;
     for(let i=0;i<48;i++){
       const a=i/48*Math.PI*2,s=1+Math.random()*4;
-      fxParticles.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:50+Math.random()*25,h:Math.random()*55+35});
+      ps.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:50+Math.random()*25,h:Math.random()*55+35});
     }
   }
-  if(fxActive)return;
-  fxActive=true;
+  let f=0;
   function tick(){
-    fxCtx.clearRect(0,0,innerWidth,innerHeight);
-    for(let i=fxParticles.length-1;i>=0;i--){
-      const p=fxParticles[i];
+    x.clearRect(0,0,innerWidth,innerHeight);
+    ps.forEach(p=>{
       p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--;
-      if(p.life<=0){fxParticles.splice(i,1);continue;}
-      fxCtx.fillStyle=`hsla(${p.h},90%,70%,${Math.max(0,p.life/70)})`;
-      fxCtx.beginPath();fxCtx.arc(p.x,p.y,2.2,0,Math.PI*2);fxCtx.fill();
-    }
-    if(fxParticles.length){requestAnimationFrame(tick);}
-    else{fxActive=false;fxCtx.clearRect(0,0,innerWidth,innerHeight);}
+      x.fillStyle=`hsla(${p.h},90%,70%,${Math.max(0,p.life/70)})`;
+      x.beginPath();x.arc(p.x,p.y,2.2,0,Math.PI*2);x.fill();
+    });
+    if(++f<85)requestAnimationFrame(tick);else c.remove();
   }
   tick();
 }
 
-// Снег
+// Снег на заднем плане
 const snow=$('snow'),ctx=snow.getContext('2d');
 let flakes=[];
 function snowResize(){
-  const dpr=Math.min(devicePixelRatio||1,1.5);
+  const dpr=Math.min(devicePixelRatio,1.5);
   snow.width=innerWidth*dpr;
   snow.height=innerHeight*dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   flakes=Array.from({length:Math.min(95,Math.floor(innerWidth/12))},()=>({
-    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
-    r:1+Math.random()*2.5,v:.5+Math.random()*1.25,dr:(Math.random()-.5)*.45
+    x:Math.random()*innerWidth,
+    y:Math.random()*innerHeight,
+    r:1+Math.random()*2.5,
+    v:.5+Math.random()*1.25,
+    dr:(Math.random()-.5)*.45
   }));
 }
 snowResize();
 addEventListener('resize',snowResize);
 function snowTick(){
-  if(!document.hidden && !reducedMotion){
-    ctx.clearRect(0,0,innerWidth,innerHeight);
-    ctx.fillStyle='rgba(255,255,255,.85)';
-    for(const f of flakes){
-      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
-      f.y+=f.v;f.x+=f.dr;
-      if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}
-      if(f.x<0)f.x=innerWidth;
-      if(f.x>innerWidth)f.x=0;
-    }
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+    f.y+=f.v;f.x+=f.dr;
+    if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}
+    if(f.x<0)f.x=innerWidth;
+    if(f.x>innerWidth)f.x=0;
   }
   requestAnimationFrame(snowTick);
 }
 snowTick();
 
-// Фоновые хлопушки
+// Очень лёгкие фоновые взрывы хлопушек с мягким свечением
 const bgPops=$('bgPops'),popCtx=bgPops.getContext('2d');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let popSparks=[],popGlows=[],popW=innerWidth,popH=innerHeight;
+
 function bgPopsResize(){
-  const dpr=Math.min(devicePixelRatio||1,1.5);
-  popW=innerWidth;popH=innerHeight;
-  bgPops.width=popW*dpr;bgPops.height=popH*dpr;
+  const dpr=Math.min(devicePixelRatio,1.5);
+  popW=innerWidth;
+  popH=innerHeight;
+  bgPops.width=popW*dpr;
+  bgPops.height=popH*dpr;
   popCtx.setTransform(dpr,0,0,dpr,0,0);
 }
 bgPopsResize();
 addEventListener('resize',bgPopsResize);
-const popPalettes=[[44,90,78],[36,88,76],[145,55,78],[350,70,82],[200,65,82]];
+
+const popPalettes=[
+  [44,90,78],  // тёплое золото
+  [36,88,76],  // янтарный
+  [145,55,78], // мягкий мятный
+  [350,70,82], // нежно-розовый
+  [200,65,82]  // светло-голубой
+];
+
 function spawnSoftPop(){
   if(reducedMotion||document.hidden)return;
-  const ox=popW*(0.10+Math.random()*0.80),oy=popH*(0.10+Math.random()*0.58);
+  const ox=popW*(0.10+Math.random()*0.80);
+  const oy=popH*(0.10+Math.random()*0.58);
   const [h,s,l]=popPalettes[Math.floor(Math.random()*popPalettes.length)];
   const count=14+Math.floor(Math.random()*10);
+
   popGlows.push({x:ox,y:oy,r:10,maxR:65+Math.random()*55,alpha:0.20,h,s,l});
+
   for(let i=0;i<count;i++){
-    const a=(i/count)*Math.PI*2+(Math.random()-0.5)*0.25,speed=0.45+Math.random()*1.45;
-    popSparks.push({x:ox,y:oy,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-0.18,size:1.4+Math.random()*1.8,life:1,decay:0.008+Math.random()*0.008,h,s,l});
+    const a=(i/count)*Math.PI*2+(Math.random()-0.5)*0.25;
+    const speed=0.45+Math.random()*1.45;
+    popSparks.push({
+      x:ox,y:oy,
+      vx:Math.cos(a)*speed,
+      vy:Math.sin(a)*speed-0.18,
+      size:1.4+Math.random()*1.8,
+      life:1,
+      decay:0.008+Math.random()*0.008,
+      h,s,l
+    });
   }
 }
+
 let nextPopAt=performance.now()+900;
 function bgPopsTick(now){
-  if(!document.hidden){
-    popCtx.clearRect(0,0,popW,popH);
-    if(now>=nextPopAt){spawnSoftPop();nextPopAt=now+1900+Math.random()*2400;}
-    for(let i=popGlows.length-1;i>=0;i--){
-      const g=popGlows[i];g.r+=(g.maxR-g.r)*0.07;g.alpha*=0.94;
-      if(g.alpha<0.006){popGlows.splice(i,1);continue;}
-      const grad=popCtx.createRadialGradient(g.x,g.y,0,g.x,g.y,g.r);
-      grad.addColorStop(0,`hsla(${g.h},${g.s}%,${g.l}%,${g.alpha})`);
-      grad.addColorStop(1,`hsla(${g.h},${g.s}%,${g.l}%,0)`);
-      popCtx.fillStyle=grad;popCtx.beginPath();popCtx.arc(g.x,g.y,g.r,0,Math.PI*2);popCtx.fill();
-    }
-    for(let i=popSparks.length-1;i>=0;i--){
-      const p=popSparks[i];p.x+=p.vx;p.y+=p.vy;p.vx*=0.985;p.vy=p.vy*0.985+0.012;p.life-=p.decay;
-      if(p.life<=0){popSparks.splice(i,1);continue;}
-      popCtx.fillStyle=`hsla(${p.h},${p.s}%,${p.l}%,${p.life*0.42})`;
-      popCtx.beginPath();popCtx.arc(p.x,p.y,p.size,0,Math.PI*2);popCtx.fill();
-    }
+  popCtx.clearRect(0,0,popW,popH);
+
+  if(now>=nextPopAt){
+    spawnSoftPop();
+    nextPopAt=now+1900+Math.random()*2400;
   }
+
+  for(let i=popGlows.length-1;i>=0;i--){
+    const g=popGlows[i];
+    g.r+=(g.maxR-g.r)*0.07;
+    g.alpha*=0.94;
+    if(g.alpha<0.006){popGlows.splice(i,1);continue;}
+    const grad=popCtx.createRadialGradient(g.x,g.y,0,g.x,g.y,g.r);
+    grad.addColorStop(0,`hsla(${g.h},${g.s}%,${g.l}%,${g.alpha})`);
+    grad.addColorStop(1,`hsla(${g.h},${g.s}%,${g.l}%,0)`);
+    popCtx.fillStyle=grad;
+    popCtx.beginPath();
+    popCtx.arc(g.x,g.y,g.r,0,Math.PI*2);
+    popCtx.fill();
+  }
+
+  for(let i=popSparks.length-1;i>=0;i--){
+    const p=popSparks[i];
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.vx*=0.985;
+    p.vy=p.vy*0.985+0.012;
+    p.life-=p.decay;
+    if(p.life<=0){popSparks.splice(i,1);continue;}
+    popCtx.fillStyle=`hsla(${p.h},${p.s}%,${p.l}%,${p.life*0.42})`;
+    popCtx.beginPath();
+    popCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    popCtx.fill();
+  }
+
   requestAnimationFrame(bgPopsTick);
 }
 if(!reducedMotion)requestAnimationFrame(bgPopsTick);
 
-// Музыка
-const bgMusic=$('bgMusic'),musicBtn=$('musicBtn'),musicIconOff=$('musicIconOff'),musicIconOn=$('musicIconOn');
+// Обновление v2.2: кнопка зацикленной новогодней музыки
+const bgMusic=$('bgMusic');
+const musicBtn=$('musicBtn');
+const musicIconOff=$('musicIconOff');
+const musicIconOn=$('musicIconOn');
+
 function setMusicUI(playing){
   musicBtn.classList.toggle('playing',playing);
   musicBtn.setAttribute('aria-pressed',String(playing));
@@ -854,14 +877,28 @@ function setMusicUI(playing){
   musicIconOff.classList.toggle('hidden',playing);
   musicIconOn.classList.toggle('hidden',!playing);
 }
+
 bgMusic.loop=true;
 setMusicUI(false);
+
 musicBtn.addEventListener('click',async()=>{
-  if(!bgMusic.paused){bgMusic.pause();setMusicUI(false);return;}
-  try{await bgMusic.play();setMusicUI(true);}
-  catch(_){setMusicUI(false);showToast('Положи файл danny-evo-a-night-of-snow.mp3 рядом с index.html',4000);}
+  if(!bgMusic.paused){
+    bgMusic.pause();
+    setMusicUI(false);
+    return;
+  }
+  try{
+    await bgMusic.play();
+    setMusicUI(true);
+  }catch(_){
+    setMusicUI(false);
+    showToast('Положи файл danny-evo-a-night-of-snow.mp3 рядом с index.html',4000);
+  }
 });
-bgMusic.addEventListener('error',()=>setMusicUI(false));
+
+bgMusic.addEventListener('error',()=>{
+  setMusicUI(false);
+});
 </script>
 </body>
 </html>
